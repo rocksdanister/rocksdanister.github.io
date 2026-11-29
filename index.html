@@ -3,155 +3,2072 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>Dani (rocksdanister)</title>
-    <meta name="description" content="I make fun software and stuff." />
+    <meta name="description" content="Software developer and open-source creator exploring the intersection of code, creativity and interactive experiences." />
     <meta name="google-site-verification" content="Ub0xUBguEzFgIYeqkCWsMVK5sWx4hVmUjaZZsu1KhZA" />
     <link rel="canonical" href="https://www.rocksdanister.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.rocksdanister.com/" />
     <meta property="og:title" content="Dani (rocksdanister)" />
-    <meta property="og:description" content="I make fun software and stuff." />
+    <meta property="og:description" content="Software developer and open-source creator exploring the intersection of code, creativity and interactive experiences." />
     <meta property="og:image" content="https://www.rocksdanister.com/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Hi, I’m Dani. I make fun software and stuff." />
+    <meta property="og:image:alt" content="Dani (rocksdanister) — Software developer and open-source creator." />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Icon sprite (Font Awesome Free, CC BY 4.0) -->
     <link rel="icon" href="assets/favicon.ico" sizes="32x32" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-    <script>
-      /* Apply a saved theme before first paint to avoid a flash */
-      try {
-        var saved = localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-      } catch (e) {}
-    </script>
     <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles/styles.css" />
+    <style>
+/* ============================================================
+   ROCKSDANISTER — CINEMATIC PORTFOLIO
+   "INTO THE CODE"
+   ============================================================ */
+
+/* ---------- Font ---------- */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #0a0a0c;
+  --bg2: #0d0d10;
+  --ink: #f0f0f2;
+  --muted: #888894;
+  --line: #1e1e24;
+  --accent: #39ff6e;         /* electric lime */
+  --accent2: #22c95a;        /* forest green */
+  --accent-dim: rgba(57,255,110,0.12);
+  --accent-glow: rgba(57,255,110,0.08);
+  --grid-color: rgba(57,255,110,0.04);
+  --grid-strong: rgba(57,255,110,0.08);
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
+html { background: var(--bg); height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  user-select: none;
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+/* ============================================================
+   CANVAS BACKGROUND
+   ============================================================ */
+#wall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   TECHNICAL GRID OVERLAY
+   ============================================================ */
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+body.grid-visible .grid-overlay { opacity: 1; }
+
+/* ============================================================
+   GLOBAL NAV
+   ============================================================ */
+#nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) 1.25rem max(1.5rem, env(safe-area-inset-left));
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+body.loaded #nav { opacity: 1; transform: translateY(0); }
+
+.nav-left, .nav-right {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.nav-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.3s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px 0;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link.active { color: var(--accent); }
+.nav-brand {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  transition: opacity 0.3s ease;
+}
+.nav-brand:hover { opacity: 0.75; }
+
+/* ============================================================
+   SECTION SYSTEM
+   ============================================================ */
+.section {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.section.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+#hero {
+  z-index: 10;
+  text-align: center;
+  padding: 0 1.5rem;
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+#hero.active { opacity: 1; }
+
+/* Green glow behind wordmark */
+.hero-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: min(900px, 90vw);
+  height: min(400px, 50vh);
+  background: radial-gradient(ellipse at center, rgba(57,255,110,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero-eyebrow {
+  font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: clamp(1rem, 2.5vh, 1.5rem);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+}
+body.loaded .hero-eyebrow { opacity: 1; transform: translateY(0); }
+
+.hero-wordmark {
+  font-size: clamp(2.8rem, 9vw, 10rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: var(--ink);
+  text-transform: uppercase;
+  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease 0.3s, transform 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s;
+}
+body.loaded .hero-wordmark { opacity: 1; transform: translateY(0); }
+.hero-wordmark span { color: var(--accent); }
+
+.hero-intro {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: clamp(0.4rem, 1vh, 0.6rem);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.5s, transform 0.6s ease 0.5s;
+}
+body.loaded .hero-intro { opacity: 1; transform: translateY(0); }
+
+.hero-tagline {
+  font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: clamp(0.75rem, 1.5vh, 1rem);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.6s, transform 0.6s ease 0.6s;
+}
+body.loaded .hero-tagline { opacity: 1; transform: translateY(0); }
+
+.hero-desc {
+  font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+  color: var(--muted);
+  max-width: 540px;
+  margin: 0 auto clamp(1.5rem, 3vh, 2.5rem);
+  line-height: 1.65;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.7s, transform 0.6s ease 0.7s;
+}
+body.loaded .hero-desc { opacity: 1; transform: translateY(0); }
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-bottom: clamp(2rem, 4vh, 3rem);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.85s, transform 0.6s ease 0.85s;
+}
+body.loaded .hero-tags { opacity: 1; transform: translateY(0); }
+.hero-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  border: 1px solid rgba(34,201,90,0.3);
+  border-radius: 3px;
+  padding: 4px 10px;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 8px 0;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 1s, transform 0.6s ease 1s, color 0.3s ease;
+}
+body.loaded .hero-cta { opacity: 1; transform: translateY(0); }
+.hero-cta:hover { color: var(--ink); }
+.hero-cta-arrow {
+  display: inline-block;
+  animation: bounce 1.8s ease infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ============================================================
+   DIVE TRANSITION LAYER
+   ============================================================ */
+#dive-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(ellipse at center, rgba(57,255,110,0.18) 0%, var(--bg) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#dive-veil.active { opacity: 1; pointer-events: auto; }
+
+/* ============================================================
+   PROJECT SHOWCASE
+   ============================================================ */
+#projects {
+  z-index: 10;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+}
+
+.proj-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(5rem, 8vw, 7rem) clamp(1.5rem, 4vw, 4rem) clamp(2rem, 4vh, 3rem);
+  width: 44%;
+  flex-shrink: 0;
+}
+
+.proj-number {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.proj-number.in { opacity: 1; transform: translateX(0); }
+
+.proj-category {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.5s ease 0.05s, transform 0.5s ease 0.05s;
+}
+.proj-category.in { opacity: 1; transform: translateX(0); }
+
+.proj-title {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 0.5s ease 0.1s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s;
+}
+.proj-title.in { opacity: 1; transform: translateX(0); }
+
+.proj-desc {
+  font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 400px;
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
+}
+.proj-desc.in { opacity: 1; transform: translateX(0); }
+
+.proj-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(57,255,110,0.35);
+  border-radius: 4px;
+  padding: 8px 16px;
+  align-self: flex-start;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s, background 0.25s ease, border-color 0.25s ease;
+}
+.proj-link.in { opacity: 1; transform: translateX(0); }
+.proj-link:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+/* Project visual area */
+.proj-right {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+}
+
+.proj-visual {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.proj-visual.active { opacity: 1; }
+
+/* Project navigation */
+.proj-nav {
+  position: absolute;
+  bottom: clamp(1.5rem, 3vh, 2.5rem);
+  left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  z-index: 30;
+}
+
+.proj-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(10,10,12,0.85);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.proj-nav-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(57,255,110,0.12); transform: scale(1.05); }
+
+.proj-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.proj-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+}
+.proj-dot.active { background: var(--accent); transform: scale(1.3); }
+
+/* ============================================================
+   PROJECT VISUALS (CSS-generated)
+   ============================================================ */
+
+/* P1: Lively Wallpaper — Desktop windows */
+.vis-lively {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0a0a14 0%, #0d1a0a 100%);
+}
+.vis-lively::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 70% 60%, rgba(57,255,110,0.06) 0%, transparent 70%);
+}
+.lively-bg-anim {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: conic-gradient(from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(57,255,110,0.03) 60deg,
+    transparent 120deg,
+    rgba(34,201,90,0.04) 180deg,
+    transparent 240deg,
+    rgba(57,255,110,0.02) 300deg,
+    transparent 360deg
+  );
+  animation: rotateSlowly 20s linear infinite;
+}
+@keyframes rotateSlowly { to { transform: rotate(360deg); } }
+
+.lively-window {
+  position: absolute;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  border: 1px solid rgba(57,255,110,0.12);
+}
+.lively-win-bar {
+  height: 24px;
+  background: rgba(20,20,30,0.95);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 5px;
+}
+.lively-dot { width: 8px; height: 8px; border-radius: 50%; }
+.lively-win-body {
+  background: rgba(10,15,10,0.9);
+  flex: 1;
+}
+
+/* P2: Weather — Atmospheric */
+.vis-weather {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #060c1a 0%, #0a1424 50%, #0d1a0a 100%);
+}
+.weather-cloud {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(100,150,220,0.06);
+  filter: blur(30px);
+  animation: floatCloud linear infinite;
+}
+@keyframes floatCloud {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(20px) translateY(-10px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+.weather-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.raindrop {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(100,180,255,0.5));
+  animation: fall linear infinite;
+  border-radius: 1px;
+}
+@keyframes fall {
+  0% { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+.weather-temp {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  color: rgba(140,180,255,0.7);
+  letter-spacing: -0.04em;
+}
+.weather-icon {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(2rem, 5vw, 4rem);
+  animation: pulse 3s ease infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
+
+/* P3: Rain — Rainy window */
+.vis-rain {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #060a0f 0%, #0a1018 60%, #0d1810 100%);
+}
+.rain-glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(10,20,30,0.3);
+  backdrop-filter: blur(0px);
+}
+.rain-streak {
+  position: absolute;
+  width: 1.5px;
+  background: linear-gradient(to bottom, transparent, rgba(150,200,255,0.4), transparent);
+  animation: streak linear infinite;
+  border-radius: 2px;
+}
+@keyframes streak {
+  0% { top: -100px; opacity: 0; }
+  5% { opacity: 1; }
+  95% { opacity: 0.6; }
+  100% { top: 110%; opacity: 0; }
+}
+.rain-drop {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(150,200,255,0.5);
+  animation: drip ease-in infinite;
+}
+@keyframes drip {
+  0% { top: 10%; opacity: 1; transform: scale(1); }
+  100% { top: 100%; opacity: 0; transform: scale(0.3); }
+}
+.rain-window-frame {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+/* P4: WebGL Fluid */
+.vis-fluid {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #060608;
+}
+#fluid-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* P5: Audio Visualizer */
+.vis-audio {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #060608 0%, #090d0a 100%);
+}
+#audio-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+   ABOUT SECTION
+   ============================================================ */
+#about {
+  z-index: 10;
+  text-align: left;
+  padding: clamp(5rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem) clamp(2rem, 4vh, 4rem);
+  max-width: 900px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+.about-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.about-label.in { opacity: 1; transform: translateY(0); }
+
+.about-heading {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.0;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 1.75rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.1s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s;
+}
+.about-heading.in { opacity: 1; transform: translateY(0); }
+.about-heading em { color: var(--accent); font-style: normal; }
+
+.about-body {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: var(--muted);
+  line-height: 1.75;
+  max-width: 600px;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s;
+}
+.about-body.in { opacity: 1; transform: translateY(0); }
+
+.about-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s;
+}
+.about-areas.in { opacity: 1; transform: translateY(0); }
+.about-area {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 14px;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+.about-area:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Decorative line */
+.about-rule {
+  width: 60px;
+  height: 2px;
+  background: var(--accent);
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity 0.5s ease 0.15s, transform 0.6s ease 0.15s;
+}
+.about-rule.in { opacity: 1; transform: scaleX(1); }
+
+/* ============================================================
+   CONTACT SECTION
+   ============================================================ */
+#contact {
+  z-index: 10;
+  text-align: center;
+  padding: clamp(5rem, 8vw, 7rem) clamp(1.5rem, 4vw, 4rem) clamp(2rem, 4vh, 4rem);
+}
+
+.contact-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.contact-label.in { opacity: 1; transform: translateY(0); }
+
+.contact-heading {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--ink);
+  max-width: 700px;
+  margin: 0 auto 1.25rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease 0.1s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s;
+}
+.contact-heading.in { opacity: 1; transform: translateY(0); }
+
+.contact-sub {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: var(--muted);
+  margin-bottom: 3rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s;
+}
+.contact-sub.in { opacity: 1; transform: translateY(0); }
+
+.contact-links {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s;
+}
+.contact-links.in { opacity: 1; transform: translateY(0); }
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px 24px;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.contact-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.contact-link.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #060808;
+}
+.contact-link.primary:hover { background: var(--accent2); border-color: var(--accent2); color: #060808; }
+
+/* Contact icon */
+.contact-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+  flex: none;
+}
+
+/* ============================================================
+   SECTION TRANSITION ANIMATIONS
+   ============================================================ */
+.section {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(0);
+}
+.section.exit-up {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-40px);
+}
+.section.exit-down {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(40px);
+}
+
+/* ============================================================
+   BOTTOM SCROLL HINT
+   ============================================================ */
+#scroll-hint {
+  position: fixed;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.6s ease 1.2s;
+  pointer-events: none;
+}
+body.loaded #scroll-hint { opacity: 0.6; }
+#scroll-hint.hidden { opacity: 0 !important; transition: opacity 0.3s ease; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  #nav {
+    padding: max(0.85rem, env(safe-area-inset-top)) 1rem 0.85rem;
+  }
+  .nav-left, .nav-right {
+    gap: 0.85rem;
+  }
+  .nav-link {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .nav-brand {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+  }
+  #projects {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .proj-left {
+    width: 100%;
+    padding: clamp(4.5rem, 12vh, 6rem) 1.25rem 1rem;
+    min-height: auto;
+  }
+  .proj-right {
+    flex: 1;
+    min-height: 44vh;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .proj-title {
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    margin-bottom: 0.8rem;
+  }
+  .proj-desc {
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+  .proj-nav {
+    bottom: 1rem;
+    z-index: 30;
+  }
+  .hero-wordmark {
+    font-size: clamp(2.4rem, 11vw, 4.5rem);
+    letter-spacing: -0.01em;
+  }
+  .about-heading { font-size: clamp(2.2rem, 8vw, 3.5rem); }
+  .contact-heading { font-size: clamp(1.8rem, 7vw, 3rem); }
+}
+@media (max-width: 480px) {
+  #nav {
+    padding: max(0.6rem, env(safe-area-inset-top)) 0.6rem 0.6rem;
+  }
+  .nav-left, .nav-right {
+    gap: 0.5rem;
+  }
+  .nav-link {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+  .nav-brand {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .hero-tags { gap: 0.4rem; }
+  .hero-tag { font-size: 0.6rem; padding: 3px 8px; }
+  .proj-right {
+    min-height: 38vh;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-cta-arrow { animation: none; }
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 0; }
+
+    </style>
   </head>
   <body>
-    <!-- Icon sprite (Font Awesome Free, CC BY 4.0) -->
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+
+    <!-- Hidden SVG icon sprites (GitHub icon for contact) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <symbol id="i-github" viewBox="0 0 496 512">
-        <path
-          transform="translate(0 448) scale(1 -1)"
-          d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244zM97.2002 95.0996 c1.2998 1.30078 3.59961 0.600586 5.2002 -1c1.69922 -1.89941 2 -4.19922 0.699219 -5.19922c-1.2998 -1.30078 -3.59961 -0.600586 -5.19922 1c-1.7002 1.89941 -2 4.19922 -0.700195 5.19922zM86.4004 103.2c0.699219 1 2.2998 1.2998 4.2998 0.700195 c2 -1 3 -2.60059 2.2998 -3.90039c-0.700195 -1.40039 -2.7002 -1.7002 -4.2998 -0.700195c-2 1 -3 2.60059 -2.2998 3.90039zM118.8 67.5996c1.2998 1.60059 4.2998 1.30078 6.5 -1c2 -1.89941 2.60059 -4.89941 1.2998 -6.19922 c-1.2998 -1.60059 -4.19922 -1.30078 -6.5 1c-2.2998 1.89941 -2.89941 4.89941 -1.2998 6.19922zM107.4 82.2998c1.59961 1.2998 4.19922 0.299805 5.59961 -2c1.59961 -2.2998 1.59961 -4.89941 0 -6.2002c-1.2998 -1 -4 0 -5.59961 2.30078 c-1.60059 2.2998 -1.60059 4.89941 0 5.89941z"
-        />
+        <path transform="translate(0 448) scale(1 -1)" d="M165.9 50.5996c0 -2 -2.30078 -3.59961 -5.2002 -3.59961c-3.2998 -0.299805 -5.60059 1.2998 -5.60059 3.59961c0 2 2.30078 3.60059 5.2002 3.60059c3 0.299805 5.60059 -1.2998 5.60059 -3.60059zM134.8 55.0996c0.700195 2 3.60059 3 6.2002 2.30078 c3 -0.900391 4.90039 -3.2002 4.2998 -5.2002c-0.599609 -2 -3.59961 -3 -6.2002 -2c-3 0.599609 -5 2.89941 -4.2998 4.89941zM179 56.7998c2.90039 0.299805 5.59961 -1 5.90039 -2.89941c0.299805 -2 -1.7002 -3.90039 -4.60059 -4.60059 c-3 -0.700195 -5.59961 0.600586 -5.89941 2.60059c-0.300781 2.2998 1.69922 4.19922 4.59961 4.89941zM244.8 440c138.7 0 251.2 -105.3 251.2 -244c0 -110.9 -67.7998 -205.8 -167.8 -239c-12.7002 -2.2998 -17.2998 5.59961 -17.2998 12.0996 c0 8.2002 0.299805 49.9004 0.299805 83.6006c0 23.5 -7.7998 38.5 -17 46.3994c55.8994 6.30078 114.8 14 114.8 110.5c0 27.4004 -9.7998 41.2002 -25.7998 58.9004c2.59961 6.5 11.0996 33.2002 -2.60059 67.9004c-20.8994 6.59961 -69 -27 -69 -27 c-20 5.59961 -41.5 8.5 -62.7998 8.5s-42.7998 -2.90039 -62.7998 -8.5c0 0 -48.0996 33.5 -69 27c-13.7002 -34.6006 -5.2002 -61.4004 -2.59961 -67.9004c-16 -17.5996 -23.6006 -31.4004 -23.6006 -58.9004c0 -96.1992 56.4004 -104.3 112.3 -110.5 c-7.19922 -6.59961 -13.6992 -17.6992 -16 -33.6992c-14.2998 -6.60059 -51 -17.7002 -72.8994 20.8994c-13.7002 23.7998 -38.6006 25.7998 -38.6006 25.7998c-24.5 0.300781 -1.59961 -15.3994 -1.59961 -15.3994c16.4004 -7.5 27.7998 -36.6006 27.7998 -36.6006 c14.7002 -44.7998 84.7002 -29.7998 84.7002 -29.7998c0 -21 0.299805 -55.2002 0.299805 -61.3994c0 -6.5 -4.5 -14.4004 -17.2998 -12.1006c-99.7002 33.4004 -169.5 128.3 -169.5 239.2c0 138.7 106.1 244 244.8 244z"/>
       </symbol>
-      <symbol id="i-linkedin" viewBox="0 0 512 512">
-        <path
-          transform="translate(0 448) scale(1 -1)"
-          d="M416 416c17.5996 0 32 -14.5 32 -32.2998v-383.4c0 -17.7998 -14.4004 -32.2998 -32 -32.2998h-384.1c-17.6006 0 -31.9004 14.5 -31.9004 32.2998v383.4c0 17.7998 14.2998 32.2998 31.9004 32.2998h384.1zM135.4 32h0.0996094v213.8h-66.5v-213.8h66.4004zM102.2 275 c21.2998 0 38.5 17.2002 38.5 38.5c0 21.2002 -17.2998 38.5 -38.5 38.5c-21.2998 0 -38.5 -17.2998 -38.5 -38.5s17.2002 -38.5 38.5 -38.5zM384.3 32v117.2c0 57.5996 -12.5 101.899 -79.7002 101.899c-32.2998 0 -54 -17.6992 -62.8994 -34.5h-0.900391v29.2002h-63.7002 v-213.8h66.4004v105.8c0 27.9004 5.2998 54.9004 39.9004 54.9004c34 0 34.5 -31.9004 34.5 -56.7002v-104h66.3994z"
-        />
-      </symbol>
-      <symbol id="i-youtube" viewBox="0 0 576 512">
-        <path
-          transform="translate(0 448) scale(1 -1)"
-          d="M549.655 323.917c11.4121 -42.8672 11.4121 -132.305 11.4121 -132.305s0 -89.4385 -11.4121 -132.306c-6.28125 -23.6494 -24.7871 -41.5 -48.2842 -47.8203c-42.5908 -11.4863 -213.371 -11.4863 -213.371 -11.4863s-170.78 0 -213.371 11.4863 c-23.4971 6.32031 -42.0029 24.1709 -48.2842 47.8203c-11.4121 42.8672 -11.4121 132.306 -11.4121 132.306s0 89.4375 11.4121 132.305c6.28125 23.6504 24.7871 42.2754 48.2842 48.5967c42.5908 11.4863 213.371 11.4863 213.371 11.4863s170.781 0 213.371 -11.4863 c23.4971 -6.32031 42.0029 -24.9463 48.2842 -48.5967zM232.145 110.409l142.739 81.2012l-142.739 81.2051v-162.406z"
-        />
-      </symbol>
-      <symbol id="i-mail" viewBox="0 0 512 512">
-        <path
-          transform="translate(0 448) scale(1 -1)"
-          d="M502.3 257.2c3.90039 3.09961 9.7002 0.200195 9.7002 -4.7002v-204.5c0 -26.5 -21.5 -48 -48 -48h-416c-26.5 0 -48 21.5 -48 48v204.4c0 5 5.7002 7.7998 9.7002 4.69922c22.3994 -17.3994 52.0996 -39.5 154.1 -113.6 c21.1006 -15.4004 56.7002 -47.7998 92.2002 -47.5996c35.7002 -0.300781 72 32.7998 92.2998 47.5996c102 74.0996 131.601 96.2998 154 113.7zM256 128c-23.2002 -0.400391 -56.5996 29.2002 -73.4004 41.4004c-132.699 96.2998 -142.8 104.8 -173.399 128.699 c-5.7998 4.60059 -9.2002 11.5 -9.2002 18.9004v19c0 26.5 21.5 48 48 48h416c26.5 0 48 -21.5 48 -48v-19c0 -7.40039 -3.40039 -14.4004 -9.2002 -18.9004c-30.5996 -24 -40.7002 -32.3994 -173.399 -128.699c-16.8008 -12.2002 -50.2002 -41.8008 -73.4004 -41.4004z"
-        />
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
       </symbol>
     </svg>
 
+    <!-- Animated wave background (from existing site) -->
     <canvas id="wall" aria-hidden="true"></canvas>
 
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
-      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" />
-      </svg>
-      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.5" />
-        <path
-          d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
-        />
-      </svg>
-    </button>
+    <!-- Technical grid overlay -->
+    <div class="grid-overlay" aria-hidden="true"></div>
 
-    <main>
-      <div class="pic">
-        <span aria-hidden="true">R</span>
-        <img
-          alt="rocksdanister profile picture"
-          width="360"
-          height="360"
-          decoding="async"
-          onerror="this.closest('.pic').classList.add('fail'); this.remove()"
-        />
-        <noscript><img src="assets/avatar-idle02-still.webp" alt="rocksdanister profile picture" width="360" height="360" /></noscript>
+    <!-- Dive veil (cinematic transition layer) -->
+    <div id="dive-veil" aria-hidden="true"></div>
+
+    <!-- ======================================================
+         GLOBAL NAVIGATION
+         ====================================================== -->
+    <nav id="nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-left">
+        <button class="nav-link" data-target="hero" aria-label="Go to home">my space</button>
+        <button class="nav-link" data-target="projects" aria-label="Go to projects">projects</button>
       </div>
-      <h1>Hi, I’m Dani</h1>
-      <p class="sub">I make fun software and stuff</p>
+      <button class="nav-brand" data-target="hero" aria-label="Rocksdanister — go home">ROCKSDANISTER</button>
+      <div class="nav-right">
+        <button class="nav-link" data-target="about" aria-label="Go to about">about</button>
+        <button class="nav-link" data-target="contact" aria-label="Go to contact">contact</button>
+      </div>
+    </nav>
 
-      <a class="mail" href="mailto:awoo.git@gmail.com"
-        ><svg class="ico" aria-hidden="true"><use href="#i-mail" /></svg><span>awoo.git@gmail.com</span></a
-      >
+    <!-- ======================================================
+         HERO SECTION
+         ====================================================== -->
+    <section id="hero" class="section active" aria-label="Hero introduction">
+      <div class="hero-glow" aria-hidden="true"></div>
 
-      <nav class="btns" aria-label="Social links">
-        <a class="btn" target="_blank" href="https://github.com/rocksdanister" title="GitHub" aria-label="GitHub"
-          ><svg class="ico" aria-hidden="true"><use href="#i-github" /></svg
-        ></a>
-        <a
-          class="btn"
-          target="_blank"
-          href="https://www.linkedin.com/in/dani-john-490a44200/"
-          title="LinkedIn"
-          aria-label="LinkedIn"
-          ><svg class="ico" aria-hidden="true"><use href="#i-linkedin" /></svg
-        ></a>
-        <a
-          class="btn"
-          target="_blank"
-          href="https://www.youtube.com/@rocksdanister"
-          title="YouTube"
-          aria-label="YouTube"
-          ><svg class="ico" aria-hidden="true"><use href="#i-youtube" /></svg
-        ></a>
+      <p class="hero-eyebrow">rocksdanister.com</p>
+
+      <h1 class="hero-wordmark">ROCKS<span>DANISTER</span></h1>
+
+      <p class="hero-intro">Hi, I'm Dani John.</p>
+
+      <p class="hero-tagline">Building things beyond the ordinary.</p>
+
+      <p class="hero-desc">
+        Software developer and open-source creator exploring the
+        intersection of code, creativity and interactive experiences.
+      </p>
+
+      <div class="hero-tags" role="list" aria-label="Areas of focus">
+        <span class="hero-tag" role="listitem">Software Engineering</span>
+        <span class="hero-tag" role="listitem">Creative Coding</span>
+        <span class="hero-tag" role="listitem">Open Source</span>
+        <span class="hero-tag" role="listitem">Graphics Programming</span>
+      </div>
+
+      <button class="hero-cta" data-target="projects" aria-label="Explore projects">
+        Scroll to explore
+        <span class="hero-cta-arrow" aria-hidden="true">↓</span>
+      </button>
+    </section>
+
+    <!-- ======================================================
+         PROJECTS SECTION
+         ====================================================== -->
+    <section id="projects" class="section" aria-label="Projects showcase">
+
+      <!-- Project info (left panel) -->
+      <div class="proj-left">
+        <p class="proj-number" id="proj-number">01 / 05</p>
+        <p class="proj-category" id="proj-category">WINDOWS APPLICATION / OPEN SOURCE</p>
+        <h2 class="proj-title" id="proj-title">LIVELY WALLPAPER</h2>
+        <p class="proj-desc" id="proj-desc">
+          An open-source application for bringing animated wallpapers
+          and interactive experiences to the Windows desktop.
+        </p>
+        <a class="proj-link" id="proj-link"
+           href="https://github.com/rocksdanister/lively"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="View project on GitHub">
+          View on GitHub
+          <svg class="contact-icon" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </div>
+
+      <!-- Visual area (right panel) -->
+      <div class="proj-right" aria-hidden="true">
+
+        <!-- V1: Lively Wallpaper visual -->
+        <div class="proj-visual vis-lively active" id="vis-0">
+          <div class="lively-bg-anim"></div>
+          <!-- Use actual promo image as the main visual element -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;">
+            <div style="position:relative;width:90%;max-width:520px;border-radius:12px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,0.7),0 0 40px rgba(57,255,110,0.08);border:1px solid rgba(57,255,110,0.15);">
+              <img src="assets/lively_promo.webp" alt="Lively Wallpaper" style="width:100%;display:block;filter:brightness(0.9) saturate(1.1);" />
+              <!-- Overlay badge -->
+              <div style="position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(to top,rgba(10,10,15,0.9),transparent);pointer-events:none;"></div>
+              <div style="position:absolute;bottom:1rem;left:1rem;font-size:0.65rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(57,255,110,0.9);background:rgba(10,10,15,0.8);border:1px solid rgba(57,255,110,0.3);border-radius:4px;padding:4px 10px;">OPEN SOURCE · WINDOWS</div>
+            </div>
+          </div>
+          <!-- Background windows -->
+          <div class="lively-window" style="width:30%;height:25%;top:5%;left:3%;transform:rotate(-3deg);opacity:0.5;z-index:0;">
+            <div class="lively-win-bar">
+              <div class="lively-dot" style="background:#ff5f56"></div>
+              <div class="lively-dot" style="background:#ffbd2e"></div>
+              <div class="lively-dot" style="background:#27c93f"></div>
+            </div>
+            <div class="lively-win-body" style="height:calc(100% - 24px);background:rgba(5,15,8,0.9);display:flex;align-items:center;justify-content:center;padding:8px;">
+              <svg viewBox="0 0 80 60" width="90%" height="90%">
+                <text x="4" y="14" fill="#39ff6e" font-family="monospace" font-size="7">$</text>
+                <text x="12" y="14" fill="#f0f0f2" font-family="monospace" font-size="6" opacity="0.7">lively --set</text>
+                <text x="4" y="26" fill="#22c95a" font-family="monospace" font-size="5" opacity="0.6">✓ Wallpaper active</text>
+                <rect x="4" y="34" width="4" height="8" fill="#39ff6e" opacity="0.9">
+                  <animate attributeName="opacity" values="0.9;0;0.9" dur="1s" repeatCount="indefinite"/>
+                </rect>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- V2: Weather visual -->
+        <div class="proj-visual vis-weather" id="vis-1">
+          <div class="weather-cloud" style="width:300px;height:200px;top:10%;left:20%;animation-duration:8s;animation-delay:0s;"></div>
+          <div class="weather-cloud" style="width:200px;height:150px;top:20%;right:15%;animation-duration:11s;animation-delay:-3s;"></div>
+          <div class="weather-rain" id="weather-rain-container"></div>
+          <!-- Weather video/poster (using existing assets) -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;">
+            <div style="position:relative;width:90%;max-width:500px;border-radius:12px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,0.7),0 0 30px rgba(104,156,214,0.1);border:1px solid rgba(104,156,214,0.15);">
+              <video
+                id="weather-video"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="assets/drizzle_promo.webp"
+                style="width:100%;display:block;filter:brightness(0.85) saturate(1.1);"
+                aria-hidden="true"
+              >
+                <source src="assets/weather_promo.webm" type="video/webm" />
+                <source src="assets/weather_promo.mp4" type="video/mp4" />
+              </video>
+              <div style="position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(to top,rgba(6,10,20,0.9),transparent);pointer-events:none;"></div>
+              <div style="position:absolute;bottom:1rem;left:1rem;font-size:0.65rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(104,180,255,0.9);background:rgba(6,10,20,0.85);border:1px solid rgba(104,156,214,0.3);border-radius:4px;padding:4px 10px;">DIRECTX 12 · WINUI</div>
+            </div>
+          </div>
+          <!-- Atmospheric glow -->
+          <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(to top,rgba(104,156,214,0.04),transparent);pointer-events:none;"></div>
+        </div>
+
+        <!-- V3: Rain visual -->
+        <div class="proj-visual vis-rain" id="vis-2">
+          <div class="rain-glass"></div>
+          <div class="rain-window-frame"></div>
+          <div id="rain-container" style="position:absolute;inset:0;overflow:hidden;"></div>
+          <!-- Blurry city lights behind glass -->
+          <div style="position:absolute;bottom:20%;left:10%;width:15px;height:15px;border-radius:50%;background:#ff9933;filter:blur(8px);opacity:0.3;"></div>
+          <div style="position:absolute;bottom:25%;left:25%;width:10px;height:10px;border-radius:50%;background:#3399ff;filter:blur(6px);opacity:0.25;"></div>
+          <div style="position:absolute;bottom:30%;right:20%;width:12px;height:12px;border-radius:50%;background:#ffcc00;filter:blur(7px);opacity:0.2;"></div>
+          <div style="position:absolute;bottom:15%;right:35%;width:8px;height:8px;border-radius:50%;background:#ff6633;filter:blur(5px);opacity:0.3;"></div>
+          <!-- Glass surface effect -->
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(100,150,200,0.03) 0%,transparent 50%,rgba(100,150,200,0.02) 100%);pointer-events:none;"></div>
+        </div>
+
+        <!-- V4: WebGL Fluid -->
+        <div class="proj-visual vis-fluid" id="vis-3">
+          <canvas id="fluid-canvas" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- V5: Audio Visualizer -->
+        <div class="proj-visual vis-audio" id="vis-4">
+          <canvas id="audio-canvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <!-- Project navigation controls -->
+      <nav class="proj-nav" aria-label="Project navigation">
+        <button class="proj-nav-btn" id="proj-prev" aria-label="Previous project">←</button>
+        <div class="proj-progress" role="tablist" aria-label="Project indicators">
+          <div class="proj-dot active" role="tab" aria-selected="true" aria-label="Project 1" tabindex="0" data-proj="0"></div>
+          <div class="proj-dot" role="tab" aria-selected="false" aria-label="Project 2" tabindex="-1" data-proj="1"></div>
+          <div class="proj-dot" role="tab" aria-selected="false" aria-label="Project 3" tabindex="-1" data-proj="2"></div>
+          <div class="proj-dot" role="tab" aria-selected="false" aria-label="Project 4" tabindex="-1" data-proj="3"></div>
+          <div class="proj-dot" role="tab" aria-selected="false" aria-label="Project 5" tabindex="-1" data-proj="4"></div>
+        </div>
+        <button class="proj-nav-btn" id="proj-next" aria-label="Next project">→</button>
       </nav>
+    </section>
 
-      <section class="apps" aria-label="Apps">
-        <a class="app" href="https://github.com/lively-community/lively" target="_blank" data-tint="168,124,214">
-          <div class="media">
-            <img class="art" src="assets/lively_promo.webp" alt="" decoding="async" />
-            <em class="role">Founder · Acquired</em>
-          </div>
-          <div>
-            <b>Lively Wallpaper</b>
-            <span>Animated desktop wallpapers, bring your desktop to life!</span>
-          </div>
+    <!-- ======================================================
+         ABOUT SECTION
+         ====================================================== -->
+    <section id="about" class="section" aria-label="About Dani John">
+      <div class="about-label">About</div>
+      <div class="about-rule"></div>
+      <h2 class="about-heading">CODE IS<br>MY <em>CANVAS.</em></h2>
+      <p class="about-body">
+        I'm Dani John, an independent software developer and open-source creator.
+        I enjoy building applications, experimenting with graphics programming
+        and creating interactive experiences that make technology feel
+        a little more alive.
+      </p>
+      <div class="about-areas" role="list" aria-label="Areas of interest">
+        <span class="about-area" role="listitem">Desktop Applications</span>
+        <span class="about-area" role="listitem">Graphics Programming</span>
+        <span class="about-area" role="listitem">Creative Coding</span>
+        <span class="about-area" role="listitem">Open Source</span>
+        <span class="about-area" role="listitem">Interactive Experiences</span>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         CONTACT SECTION
+         ====================================================== -->
+    <section id="contact" class="section" aria-label="Contact">
+      <div class="contact-label">Get in touch</div>
+      <h2 class="contact-heading">HAVE SOMETHING INTERESTING IN MIND?</h2>
+      <p class="contact-sub">Let's build something worth exploring.</p>
+      <div class="contact-links">
+        <a class="contact-link primary"
+           href="https://github.com/rocksdanister"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="View GitHub profile">
+          <svg class="contact-icon" aria-hidden="true"><use href="#i-github"/></svg>
+          GitHub
         </a>
-
-        <a class="app" href="https://www.rocksdanister.com/weather/" target="_blank" data-video data-tint="104,156,214">
-          <div class="media">
-          <video
-            class="art"
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster="assets/drizzle_promo.webp"
-            aria-hidden="true"
-          >
-            <source src="assets/weather_promo.webm" type="video/webm" />
-            <source src="assets/weather_promo.mp4" type="video/mp4" />
-          </video>
-            <em class="role">Founder</em>
-          </div>
-          <div>
-            <b>Lively Weather</b>
-            <span>Real weather, real time. Powered by DirectX.</span>
-          </div>
+        <a class="contact-link"
+           href="https://rocksdanister.com"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Visit website">
+          <svg class="contact-icon" aria-hidden="true"><use href="#i-external"/></svg>
+          rocksdanister.com
         </a>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <script src="scripts/script.js"></script>
+    <!-- Scroll hint -->
+    <p id="scroll-hint" aria-hidden="true">SCROLL TO EXPLORE</p>
+
+    <script>
+/* ============================================================
+   ROCKSDANISTER — CINEMATIC PORTFOLIO SCRIPT
+   "INTO THE CODE"
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---- Utilities ---- */
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TRANSITION_DURATION = reduceMotion ? 0 : 700; // ms
+
+  /* ---- Sections ---- */
+  var sections = ['hero', 'projects', 'about', 'contact'];
+  var currentSection = 'hero';
+  var transitioning = false;
+
+  /* ---- Project data ---- */
+  var projects = [
+    {
+      num: '01 / 05',
+      category: 'WINDOWS APPLICATION / OPEN SOURCE',
+      title: 'LIVELY WALLPAPER',
+      desc: 'An open-source application for bringing animated wallpapers and interactive experiences to the Windows desktop.',
+      link: 'https://github.com/rocksdanister/lively'
+    },
+    {
+      num: '02 / 05',
+      category: 'C# / WINUI / DIRECTX 12',
+      title: 'WEATHER',
+      desc: 'A native Windows weather application featuring animated visual experiences.',
+      link: 'https://github.com/rocksdanister/weather'
+    },
+    {
+      num: '03 / 05',
+      category: 'JAVASCRIPT / CREATIVE CODING',
+      title: 'RAIN',
+      desc: 'A rainy window wallpaper experience built with JavaScript.',
+      link: 'https://github.com/rocksdanister/rain'
+    },
+    {
+      num: '04 / 05',
+      category: 'WEBGL / GRAPHICS PROGRAMMING',
+      title: 'WEBGL FLUID SIMULATION',
+      desc: 'An interactive fluid simulation running in the browser, with support for audio-reactive visuals and Lively Wallpaper.',
+      link: 'https://github.com/rocksdanister/WebGL-Fluid-Simulation'
+    },
+    {
+      num: '05 / 05',
+      category: 'JAVASCRIPT / AUDIO VISUALIZATION',
+      title: 'AUDIO VISUALIZER WALLPAPER',
+      desc: 'Audio-reactive visual experiences for Lively Wallpaper.',
+      link: 'https://github.com/rocksdanister/audio-visualizer-wallpaper'
+    }
+  ];
+  var currentProject = 0;
+  var projectTransitioning = false;
+
+  /* ============================================================
+     WAVE BACKGROUND (from existing script)
+     ============================================================ */
+  var canvas = document.getElementById('wall');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, t = 0;
+
+  var GREEN_WAVES = false; // becomes true when in projects section
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var nw = document.documentElement.clientWidth || innerWidth;
+    var nh = canvas.clientHeight || innerHeight;
+    if (nw === W && nh === H && canvas.width === Math.ceil(W * dpr)) return;
+    W = nw; H = nh;
+    canvas.width = Math.ceil(W * dpr);
+    canvas.height = Math.ceil(H * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    drawWaves();
+  }
+
+  var waveGreen = 0; // 0 = neutral, 1 = green
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function waveColor(neutral, green, k) {
+    // Blend between neutral and green-tinted wave
+    var nr = neutral[0], ng2 = neutral[1], nb = neutral[2], na = neutral[3];
+    var gr = green[0], gg = green[1], gb2 = green[2], ga = green[3];
+    return 'rgba(' +
+      Math.round(lerp(nr, gr, k)) + ',' +
+      Math.round(lerp(ng2, gg, k)) + ',' +
+      Math.round(lerp(nb, gb2, k)) + ',' +
+      (lerp(na, ga, k)).toFixed(3) + ')';
+  }
+
+  function layer(neutralRgba, greenRgba, amp, freq, speed, base, phase) {
+    var color = waveColor(neutralRgba, greenRgba, waveGreen);
+    amp *= Math.max(1, H / 800);
+    freq /= Math.max(1, W / 1400);
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x = 0; ; x = Math.min(x + 10, W)) {
+      var y = H * base
+        + Math.sin(x * freq + t * speed + phase) * amp
+        + Math.sin(x * freq * 2.1 - t * speed * 0.6 + phase) * amp * 0.35;
+      ctx.lineTo(x, y);
+      if (x >= W) break;
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawWaves() {
+    ctx.clearRect(0, 0, W, H);
+    // neutral: dark subtle waves; green: green-tinted waves
+    layer([255,255,255,0.03], [57,255,110,0.05],  46, 0.0034, 0.5, 0.55, 0);
+    layer([255,255,255,0.05], [57,255,110,0.09],  40, 0.0042, 0.4, 0.70, 2);
+    layer([255,255,255,0.08], [57,255,110,0.14],  34, 0.0050, 0.3, 0.84, 4);
+  }
+
+  var waveRunning = false;
+  function startWaves() {
+    if (reduceMotion || waveRunning) return;
+    waveRunning = true;
+    requestAnimationFrame(waveLoop);
+  }
+  function waveLoop(now) {
+    t += 0.016;
+    // Smoothly animate waveGreen towards its target
+    var target = (currentSection === 'projects') ? 1 : 0;
+    waveGreen += (target - waveGreen) * 0.04;
+    drawWaves();
+    requestAnimationFrame(waveLoop);
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  startWaves();
+
+  /* ============================================================
+     SECTION NAVIGATION
+     ============================================================ */
+  function getEl(id) { return document.getElementById(id); }
+  function qs(sel) { return document.querySelector(sel); }
+  function qsa(sel) { return Array.from(document.querySelectorAll(sel)); }
+
+  var navLinks = qsa('[data-target]');
+  navLinks.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var target = btn.dataset.target;
+      goTo(target);
+    });
+  });
+
+  function goTo(target) {
+    if (target === currentSection || transitioning) return;
+    transitioning = true;
+
+    var from = currentSection;
+    var fromEl = getEl(from);
+    var toEl = getEl(target);
+
+    // Determine direction
+    var fromIdx = sections.indexOf(from);
+    var toIdx = sections.indexOf(target);
+    var goingDown = toIdx > fromIdx;
+
+    // Special cinematic dive to projects
+    if (target === 'projects' && from === 'hero') {
+      cinematicDive(function() {
+        switchSection(fromEl, toEl, goingDown, function() {
+          transitioning = false;
+        });
+      });
+    } else {
+      switchSection(fromEl, toEl, goingDown, function() {
+        transitioning = false;
+      });
+    }
+
+    currentSection = target;
+
+    // Update nav active states
+    navLinks.forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.target === target);
+    });
+
+    // Show/hide scroll hint
+    var scrollHint = getEl('scroll-hint');
+    scrollHint.classList.toggle('hidden', target !== 'hero');
+
+    // Show grid for projects
+    document.body.classList.toggle('grid-visible', target === 'projects');
+
+    // Trigger entrance animations for static sections
+    if (target === 'about') triggerAboutAnimations();
+    if (target === 'contact') triggerContactAnimations();
+    if (target === 'projects') triggerProjectInfo();
+  }
+
+  function switchSection(fromEl, toEl, goingDown, done) {
+    // Reset any previous transforms on toEl
+    toEl.style.transform = '';
+    toEl.style.opacity = '';
+
+    if (reduceMotion) {
+      fromEl.classList.remove('active');
+      toEl.classList.add('active');
+      if (done) done();
+      return;
+    }
+
+    // Animate out
+    fromEl.style.transition = 'opacity ' + (TRANSITION_DURATION * 0.6) + 'ms ease, transform ' + (TRANSITION_DURATION * 0.6) + 'ms ease';
+    fromEl.style.opacity = '0';
+    fromEl.style.transform = goingDown ? 'translateY(-30px)' : 'translateY(30px)';
+
+    setTimeout(function() {
+      fromEl.classList.remove('active');
+      fromEl.style.transform = '';
+      fromEl.style.opacity = '';
+      fromEl.style.transition = '';
+
+      // Set initial state for toEl
+      toEl.style.opacity = '0';
+      toEl.style.transform = goingDown ? 'translateY(30px)' : 'translateY(-30px)';
+      toEl.classList.add('active');
+
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          toEl.style.transition = 'opacity ' + (TRANSITION_DURATION * 0.7) + 'ms ease, transform ' + (TRANSITION_DURATION * 0.7) + 'ms cubic-bezier(0.16,1,0.3,1)';
+          toEl.style.opacity = '1';
+          toEl.style.transform = 'translateY(0)';
+
+          setTimeout(function() {
+            toEl.style.transition = '';
+            if (done) done();
+          }, TRANSITION_DURATION * 0.7);
+        });
+      });
+    }, TRANSITION_DURATION * 0.5);
+  }
+
+  /* ============================================================
+     CINEMATIC DIVE TRANSITION
+     ============================================================ */
+  function cinematicDive(done) {
+    if (reduceMotion) { done(); return; }
+    var veil = getEl('dive-veil');
+    var heroEl = getEl('hero');
+
+    // Scale up hero wordmark slightly
+    var wordmark = heroEl.querySelector('.hero-wordmark');
+    wordmark.style.transition = 'transform 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease';
+    wordmark.style.transform = 'scale(1.05)';
+
+    setTimeout(function() {
+      wordmark.style.opacity = '0';
+      wordmark.style.transform = 'scale(1.08) translateY(-10px)';
+
+      // Flash the veil
+      veil.style.transition = 'opacity 0.3s ease';
+      veil.classList.add('active');
+
+      setTimeout(function() {
+        veil.style.transition = 'opacity 0.5s ease';
+        veil.classList.remove('active');
+
+        setTimeout(function() {
+          wordmark.style.transition = '';
+          wordmark.style.transform = '';
+          wordmark.style.opacity = '';
+          done();
+        }, 400);
+      }, 300);
+    }, 150);
+  }
+
+  /* ============================================================
+     PROJECT NAVIGATION
+     ============================================================ */
+  function setProjectAnimClass(el, add) {
+    if (add) { el.classList.add('in'); }
+    else { el.classList.remove('in'); }
+  }
+
+  function triggerProjectInfo() {
+    var els = [
+      getEl('proj-number'),
+      getEl('proj-category'),
+      getEl('proj-title'),
+      getEl('proj-desc'),
+      getEl('proj-link')
+    ];
+    // Reset first
+    els.forEach(function(el) { el && el.classList.remove('in'); });
+    // Then animate in with stagger
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        els.forEach(function(el, i) {
+          if (!el) return;
+          setTimeout(function() { el.classList.add('in'); }, i * 60);
+        });
+      });
+    });
+  }
+
+  function updateProject(idx, animate) {
+    if (projectTransitioning && animate) return;
+    var p = projects[idx];
+    currentProject = idx;
+
+    var numEl = getEl('proj-number');
+    var catEl = getEl('proj-category');
+    var titleEl = getEl('proj-title');
+    var descEl = getEl('proj-desc');
+    var linkEl = getEl('proj-link');
+    var els = [numEl, catEl, titleEl, descEl, linkEl];
+
+    // Switch visual
+    var visuals = qsa('.proj-visual');
+    visuals.forEach(function(v, i) {
+      v.classList.toggle('active', i === idx);
+    });
+
+    // Update dots
+    var dots = qsa('.proj-dot');
+    dots.forEach(function(d, i) {
+      d.classList.toggle('active', i === idx);
+      d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      d.tabIndex = i === idx ? 0 : -1;
+    });
+
+    if (animate && !reduceMotion) {
+      projectTransitioning = true;
+      // Animate out
+      els.forEach(function(el) { el && el.classList.remove('in'); });
+
+      setTimeout(function() {
+        // Update content
+        numEl.textContent = p.num;
+        catEl.textContent = p.category;
+        titleEl.textContent = p.title;
+        descEl.textContent = p.desc;
+        linkEl.href = p.link;
+        linkEl.setAttribute('aria-label', 'View ' + p.title + ' on GitHub');
+        // Animate in with stagger
+        els.forEach(function(el, i) {
+          if (!el) return;
+          setTimeout(function() { el.classList.add('in'); }, i * 60);
+        });
+        setTimeout(function() { projectTransitioning = false; }, 400);
+      }, 200);
+    } else {
+      numEl.textContent = p.num;
+      catEl.textContent = p.category;
+      titleEl.textContent = p.title;
+      descEl.textContent = p.desc;
+      linkEl.href = p.link;
+      triggerProjectInfo();
+    }
+  }
+
+  function nextProject() {
+    if (projectTransitioning) return;
+    var next = (currentProject + 1) % projects.length;
+    updateProject(next, true);
+  }
+
+  function prevProject() {
+    if (projectTransitioning) return;
+    var prev = (currentProject - 1 + projects.length) % projects.length;
+    updateProject(prev, true);
+  }
+
+  getEl('proj-next').addEventListener('click', nextProject);
+  getEl('proj-prev').addEventListener('click', prevProject);
+
+  qsa('.proj-dot').forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      var idx = parseInt(dot.dataset.proj);
+      if (idx !== currentProject) updateProject(idx, true);
+    });
+    dot.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        var idx = parseInt(dot.dataset.proj);
+        if (idx !== currentProject) updateProject(idx, true);
+      }
+    });
+  });
+
+  /* Clicking the project preview opens its real GitHub repository */
+  var projRight = qs('.proj-right');
+  if (projRight) {
+    projRight.style.cursor = 'pointer';
+    projRight.setAttribute('title', 'Click to open project on GitHub');
+    projRight.setAttribute('role', 'link');
+    projRight.setAttribute('tabindex', '0');
+    projRight.setAttribute('aria-label', 'Open project repository on GitHub');
+    projRight.addEventListener('click', function(e) {
+      if (e.target.closest('.proj-nav')) return;
+      var p = projects[currentProject];
+      if (p && p.link) {
+        window.open(p.link, '_blank', 'noopener,noreferrer');
+      }
+    });
+    projRight.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target === projRight) {
+          e.preventDefault();
+          var p = projects[currentProject];
+          if (p && p.link) {
+            window.open(p.link, '_blank', 'noopener,noreferrer');
+          }
+        }
+      }
+    });
+  }
+
+  /* ============================================================
+     ABOUT / CONTACT ANIMATIONS
+     ============================================================ */
+  function triggerAboutAnimations() {
+    var els = qsa('#about .about-label, #about .about-rule, #about .about-heading, #about .about-body, #about .about-areas');
+    els.forEach(function(el) { el.classList.remove('in'); });
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        els.forEach(function(el, i) {
+          setTimeout(function() { el.classList.add('in'); }, i * 80);
+        });
+      });
+    });
+  }
+
+  function triggerContactAnimations() {
+    var els = qsa('#contact .contact-label, #contact .contact-heading, #contact .contact-sub, #contact .contact-links');
+    els.forEach(function(el) { el.classList.remove('in'); });
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        els.forEach(function(el, i) {
+          setTimeout(function() { el.classList.add('in'); }, i * 80);
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     KEYBOARD & SCROLL NAVIGATION
+     ============================================================ */
+  var wheelCooldown = false;
+  var WHEEL_COOLDOWN = 800;
+
+  window.addEventListener('wheel', function(e) {
+    if (wheelCooldown || transitioning) return;
+    var delta = e.deltaY;
+    if (Math.abs(delta) < 20) return; // ignore tiny scrolls
+
+    if (currentSection === 'projects') {
+      // In projects: scroll navigates between projects
+      if (delta > 0) {
+        nextProject();
+      } else {
+        prevProject();
+      }
+      wheelCooldown = true;
+      setTimeout(function() { wheelCooldown = false; }, WHEEL_COOLDOWN);
+    } else {
+      // Between sections
+      var idx = sections.indexOf(currentSection);
+      if (delta > 0 && idx < sections.length - 1) {
+        goTo(sections[idx + 1]);
+      } else if (delta < 0 && idx > 0) {
+        goTo(sections[idx - 1]);
+      }
+      wheelCooldown = true;
+      setTimeout(function() { wheelCooldown = false; }, WHEEL_COOLDOWN);
+    }
+  }, { passive: true });
+
+  window.addEventListener('keydown', function(e) {
+    if (transitioning) return;
+    if (currentSection === 'projects') {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        nextProject();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevProject();
+      }
+    } else {
+      var idx = sections.indexOf(currentSection);
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && idx < sections.length - 1) {
+        e.preventDefault();
+        goTo(sections[idx + 1]);
+      } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && idx > 0) {
+        e.preventDefault();
+        goTo(sections[idx - 1]);
+      }
+    }
+  });
+
+  /* Touch swipe */
+  var touchStartY = 0, touchStartX = 0;
+  var SWIPE_THRESHOLD = 40;
+
+  window.addEventListener('touchstart', function(e) {
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  window.addEventListener('touchend', function(e) {
+    if (transitioning || projectTransitioning) return;
+    var dy = touchStartY - e.changedTouches[0].clientY;
+    var dx = touchStartX - e.changedTouches[0].clientX;
+
+    if (Math.abs(dy) < SWIPE_THRESHOLD && Math.abs(dx) < SWIPE_THRESHOLD) return;
+
+    if (currentSection === 'projects') {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        // Horizontal swipe — navigate projects
+        if (dx > 0) nextProject();
+        else prevProject();
+      } else {
+        // Vertical swipe — navigate sections
+        if (dy < 0) goTo('hero');
+      }
+    } else {
+      var idx = sections.indexOf(currentSection);
+      if (dy > SWIPE_THRESHOLD && idx < sections.length - 1) {
+        goTo(sections[idx + 1]);
+      } else if (dy < -SWIPE_THRESHOLD && idx > 0) {
+        goTo(sections[idx - 1]);
+      }
+    }
+  }, { passive: true });
+
+  /* ============================================================
+     RAIN ANIMATION (Project 3 — Visual)
+     ============================================================ */
+  function buildRain() {
+    var container = getEl('rain-container');
+    if (!container) return;
+    container.innerHTML = '';
+    var count = 60;
+    for (var i = 0; i < count; i++) {
+      var streak = document.createElement('div');
+      streak.className = 'rain-streak';
+      var left = Math.random() * 100;
+      var height = 40 + Math.random() * 100;
+      var delay = Math.random() * 4;
+      var dur = 0.5 + Math.random() * 1.2;
+      streak.style.cssText = [
+        'left:' + left + '%;',
+        'height:' + height + 'px;',
+        'animation-duration:' + dur + 's;',
+        'animation-delay:-' + delay + 's;',
+        'top:-100px;'
+      ].join('');
+      container.appendChild(streak);
+    }
+    // Water drops trickling down
+    for (var j = 0; j < 15; j++) {
+      var drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      var dl = 5 + Math.random() * 90;
+      var ddur = 2 + Math.random() * 4;
+      var ddel = Math.random() * 5;
+      drop.style.cssText = [
+        'left:' + dl + '%;',
+        'animation-duration:' + ddur + 's;',
+        'animation-delay:-' + ddel + 's;'
+      ].join('');
+      container.appendChild(drop);
+    }
+  }
+  buildRain();
+
+  /* ============================================================
+     WEATHER RAIN (Project 2 — Visual)
+     ============================================================ */
+  function buildWeatherRain() {
+    var container = getEl('weather-rain-container');
+    if (!container) return;
+    container.innerHTML = '';
+    for (var i = 0; i < 50; i++) {
+      var drop = document.createElement('div');
+      drop.className = 'raindrop';
+      var left = Math.random() * 100;
+      var height = 15 + Math.random() * 30;
+      var delay = Math.random() * 3;
+      var dur = 0.8 + Math.random() * 1;
+      drop.style.cssText = [
+        'left:' + left + '%;',
+        'height:' + height + 'px;',
+        'animation-duration:' + dur + 's;',
+        'animation-delay:-' + delay + 's;'
+      ].join('');
+      container.appendChild(drop);
+    }
+  }
+  buildWeatherRain();
+
+  /* ============================================================
+     WEATHER VIDEO CONTROLLER (Project 2)
+     ============================================================ */
+  (function() {
+    var vis1 = getEl('vis-1');
+    var video = getEl('weather-video');
+    if (!vis1 || !video) return;
+
+    function checkVideo() {
+      if (vis1.classList.contains('active') && currentSection === 'projects') {
+        if (!reduceMotion) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function() {});
+        }
+      } else {
+        video.pause();
+      }
+    }
+
+    var observer = new MutationObserver(checkVideo);
+    observer.observe(vis1, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  /* ============================================================
+     FLUID CANVAS SIMULATION (Project 4)
+     ============================================================ */
+  (function() {
+    var c = getEl('fluid-canvas');
+    if (!c) return;
+    var gc = c.getContext('2d');
+    var fw, fh, ft = 0;
+    var particles = [];
+    var PARTICLE_COUNT = 60;
+    var accents = ['57,255,110', '34,201,90', '100,255,150', '20,160,70'];
+
+    function resizeFluid() {
+      fw = c.offsetWidth;
+      fh = c.offsetHeight;
+      c.width = fw;
+      c.height = fh;
+    }
+
+    function initParticles() {
+      particles = [];
+      for (var i = 0; i < PARTICLE_COUNT; i++) {
+        var col = accents[Math.floor(Math.random() * accents.length)];
+        particles.push({
+          x: Math.random() * fw,
+          y: Math.random() * fh,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: (Math.random() - 0.5) * 1.2,
+          size: 1 + Math.random() * 3,
+          alpha: 0.3 + Math.random() * 0.5,
+          color: col,
+          trail: []
+        });
+      }
+    }
+
+    function updateFluid() {
+      ft += 0.012;
+      particles.forEach(function(p) {
+        // Curl-noise-like movement
+        var angle = Math.sin(p.x * 0.008 + ft) * Math.cos(p.y * 0.008 + ft * 0.7) * Math.PI * 2;
+        p.vx += Math.cos(angle) * 0.03;
+        p.vy += Math.sin(angle) * 0.03;
+        p.vx *= 0.98;
+        p.vy *= 0.98;
+
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 12) p.trail.shift();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        // Wrap
+        if (p.x < 0) p.x += fw;
+        if (p.x > fw) p.x -= fw;
+        if (p.y < 0) p.y += fh;
+        if (p.y > fh) p.y -= fh;
+      });
+    }
+
+    function drawFluid() {
+      gc.fillStyle = 'rgba(6,6,8,0.15)';
+      gc.fillRect(0, 0, fw, fh);
+
+      particles.forEach(function(p) {
+        if (p.trail.length < 2) return;
+        gc.beginPath();
+        gc.moveTo(p.trail[0].x, p.trail[0].y);
+        for (var i = 1; i < p.trail.length; i++) {
+          gc.lineTo(p.trail[i].x, p.trail[i].y);
+        }
+        gc.strokeStyle = 'rgba(' + p.color + ',' + (p.alpha * 0.6) + ')';
+        gc.lineWidth = p.size;
+        gc.lineCap = 'round';
+        gc.stroke();
+
+        // Core dot
+        gc.beginPath();
+        gc.arc(p.x, p.y, p.size * 1.2, 0, Math.PI * 2);
+        gc.fillStyle = 'rgba(' + p.color + ',' + p.alpha + ')';
+        gc.fill();
+      });
+    }
+
+    var fluidRAF;
+    function fluidLoop() {
+      updateFluid();
+      drawFluid();
+      fluidRAF = requestAnimationFrame(fluidLoop);
+    }
+
+    // Only run when visible
+    var vis3 = getEl('vis-3');
+    var observer = new MutationObserver(function() {
+      var isActive = vis3.classList.contains('active');
+      if (isActive && !fluidRAF) {
+        resizeFluid();
+        initParticles();
+        fluidLoop();
+      } else if (!isActive && fluidRAF) {
+        cancelAnimationFrame(fluidRAF);
+        fluidRAF = null;
+      }
+    });
+    observer.observe(vis3, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  /* ============================================================
+     AUDIO VISUALIZER CANVAS (Project 5)
+     ============================================================ */
+  (function() {
+    var c = getEl('audio-canvas');
+    if (!c) return;
+    var gc = c.getContext('2d');
+    var aw, ah, at2 = 0;
+    var BAR_COUNT = 64;
+
+    function resizeAudio() {
+      aw = c.offsetWidth;
+      ah = c.offsetHeight;
+      c.width = aw;
+      c.height = ah;
+    }
+
+    function drawAudio() {
+      at2 += 0.025;
+      gc.fillStyle = 'rgba(6,6,8,0.3)';
+      gc.fillRect(0, 0, aw, ah);
+
+      var barW = aw / BAR_COUNT;
+      var centerY = ah * 0.5;
+
+      for (var i = 0; i < BAR_COUNT; i++) {
+        var freq = i / BAR_COUNT;
+        // Simulate audio frequency envelope
+        var envelope = Math.pow(1 - Math.abs(freq * 2 - 1), 0.5);
+        var val = envelope * (
+          0.5 + 0.3 * Math.sin(at2 * 2.5 + i * 0.3)
+              + 0.15 * Math.sin(at2 * 4.1 + i * 0.7)
+              + 0.1  * Math.sin(at2 * 1.2 + i * 0.15)
+        );
+        val = Math.max(0.02, Math.min(1, val));
+
+        var barH = val * ah * 0.44;
+        var x = i * barW;
+        var alpha = 0.5 + val * 0.5;
+
+        // Green gradient bars
+        var gradient = gc.createLinearGradient(0, centerY - barH, 0, centerY + barH);
+        gradient.addColorStop(0, 'rgba(57,255,110,' + (alpha * 0.3) + ')');
+        gradient.addColorStop(0.4, 'rgba(57,255,110,' + alpha + ')');
+        gradient.addColorStop(0.6, 'rgba(57,255,110,' + alpha + ')');
+        gradient.addColorStop(1, 'rgba(57,255,110,' + (alpha * 0.3) + ')');
+
+        gc.fillStyle = gradient;
+        gc.fillRect(x + 1, centerY - barH, barW - 2, barH * 2);
+      }
+
+      // Centre line
+      gc.beginPath();
+      gc.moveTo(0, centerY);
+      gc.lineTo(aw, centerY);
+      gc.strokeStyle = 'rgba(57,255,110,0.08)';
+      gc.lineWidth = 1;
+      gc.stroke();
+    }
+
+    var audioRAF;
+    function audioLoop() {
+      drawAudio();
+      audioRAF = requestAnimationFrame(audioLoop);
+    }
+
+    var vis4 = getEl('vis-4');
+    var observer2 = new MutationObserver(function() {
+      var isActive = vis4.classList.contains('active');
+      if (isActive && !audioRAF) {
+        resizeAudio();
+        audioLoop();
+      } else if (!isActive && audioRAF) {
+        cancelAnimationFrame(audioRAF);
+        audioRAF = null;
+      }
+    });
+    observer2.observe(vis4, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  /* ============================================================
+     LOAD SEQUENCE
+     ============================================================ */
+  setTimeout(function() {
+    document.body.classList.add('loaded');
+    document.body.classList.add('grid-visible');
+    // Remove grid after a moment on hero
+    setTimeout(function() {
+      if (currentSection === 'hero') {
+        document.body.classList.remove('grid-visible');
+      }
+    }, 2000);
+  }, 100);
+
+  /* ============================================================
+     GOAT COUNTER (analytics, non-blocking)
+     ============================================================ */
+  // Loaded externally below
+
+})();
+    </script>
+
+    <!-- Analytics (non-blocking) -->
     <script data-goatcounter="https://profile.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
   </body>
 </html>
